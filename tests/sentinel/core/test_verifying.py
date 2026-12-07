@@ -4,7 +4,7 @@ Unit tests for sentinel.core.verifying module
 """
 
 import unittest
-from unittest.mock import Mock, AsyncMock, patch, MagicMock
+from unittest.mock import Mock, patch
 
 from keri.kering import Ilks
 
@@ -82,10 +82,12 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
 
     def _make_async_media(self, return_value=None, side_effect=None):
         """Create an awaitable property mock for req.media."""
+
         async def media_coro():
             if side_effect:
                 raise side_effect
             return return_value
+
         return media_coro()
 
     @patch("sentinel.core.verifying.parsing.Parser")
@@ -107,7 +109,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.parsing.Parser")
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
-    async def test_on_post_missing_event(self, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_missing_event(
+        self, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test POST with missing event field"""
         resource = VerifyResource(
             hby=self.mock_hby,
@@ -130,7 +134,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.parsing.Parser")
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
-    async def test_on_post_missing_attachment(self, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_missing_attachment(
+        self, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test POST with missing attachment field"""
         resource = VerifyResource(
             hby=self.mock_hby,
@@ -154,7 +160,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
     @patch("sentinel.core.verifying.SerderKERI")
-    async def test_on_post_invalid_ilk(self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_invalid_ilk(
+        self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test POST with non-exn message"""
         mock_serder = Mock()
         mock_serder.ilk = "icp"  # Not exn
@@ -167,10 +175,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
         )
 
         mock_req = Mock()
-        mock_req.media = self._make_async_media({
-            "event": {"v": "KERI10JSON...", "t": "icp"},
-            "attachment": "-AAB..."
-        })
+        mock_req.media = self._make_async_media(
+            {"event": {"v": "KERI10JSON...", "t": "icp"}, "attachment": "-AAB..."}
+        )
 
         mock_resp = Mock()
         mock_resp.status = None
@@ -185,7 +192,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
     @patch("sentinel.core.verifying.SerderKERI")
-    async def test_on_post_invalid_route(self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_invalid_route(
+        self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test POST with invalid route"""
         mock_serder = Mock()
         mock_serder.ilk = Ilks.exn
@@ -199,10 +208,12 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
         )
 
         mock_req = Mock()
-        mock_req.media = self._make_async_media({
-            "event": {"v": "KERI10JSON...", "t": "exn", "r": "/invalid/route"},
-            "attachment": "-AAB..."
-        })
+        mock_req.media = self._make_async_media(
+            {
+                "event": {"v": "KERI10JSON...", "t": "exn", "r": "/invalid/route"},
+                "attachment": "-AAB...",
+            }
+        )
 
         mock_resp = Mock()
         mock_resp.status = None
@@ -218,7 +229,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
     @patch("sentinel.core.verifying.SerderKERI")
-    async def test_on_post_success_ipex_grant(self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_success_ipex_grant(
+        self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test successful POST with /ipex/grant/ext route"""
         mock_psr = Mock()
         mock_parser.return_value = mock_psr
@@ -237,10 +250,12 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
         )
 
         mock_req = Mock()
-        mock_req.media = self._make_async_media({
-            "event": {"v": "KERI10JSON...", "t": "exn", "r": "/ipex/grant/ext"},
-            "attachment": "-AAB..."
-        })
+        mock_req.media = self._make_async_media(
+            {
+                "event": {"v": "KERI10JSON...", "t": "exn", "r": "/ipex/grant/ext"},
+                "attachment": "-AAB...",
+            }
+        )
 
         mock_resp = Mock()
         mock_resp.status = None
@@ -256,7 +271,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
     @patch("sentinel.core.verifying.SerderKERI")
-    async def test_on_post_success_essr_req(self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_success_essr_req(
+        self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test successful POST with /essr/req route"""
         mock_psr = Mock()
         mock_parser.return_value = mock_psr
@@ -275,10 +292,12 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
         )
 
         mock_req = Mock()
-        mock_req.media = self._make_async_media({
-            "event": {"v": "KERI10JSON...", "t": "exn", "r": "/essr/req"},
-            "attachment": "-AAB..."
-        })
+        mock_req.media = self._make_async_media(
+            {
+                "event": {"v": "KERI10JSON...", "t": "exn", "r": "/essr/req"},
+                "attachment": "-AAB...",
+            }
+        )
 
         mock_resp = Mock()
         mock_resp.status = None
@@ -294,7 +313,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
     @patch("sentinel.core.verifying.SerderKERI")
-    async def test_on_post_parser_error(self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_parser_error(
+        self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test POST with parser error"""
         mock_psr = Mock()
         mock_psr.parseOne.side_effect = Exception("Parse error")
@@ -314,10 +335,12 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
         )
 
         mock_req = Mock()
-        mock_req.media = self._make_async_media({
-            "event": {"v": "KERI10JSON...", "t": "exn", "r": "/ipex/grant/ext"},
-            "attachment": "-AAB..."
-        })
+        mock_req.media = self._make_async_media(
+            {
+                "event": {"v": "KERI10JSON...", "t": "exn", "r": "/ipex/grant/ext"},
+                "attachment": "-AAB...",
+            }
+        )
 
         mock_resp = Mock()
         mock_resp.status = None
@@ -332,7 +355,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.parsing.Parser")
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
-    async def test_on_post_invalid_json(self, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_invalid_json(
+        self, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test POST with invalid JSON body"""
         resource = VerifyResource(
             hby=self.mock_hby,
@@ -359,7 +384,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
     @patch("sentinel.core.verifying.exchanging.Exchanger")
     @patch("sentinel.core.verifying.IpexExtendedGrantHandler")
     @patch("sentinel.core.verifying.SerderKERI")
-    async def test_on_post_invalid_keri_event(self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser):
+    async def test_on_post_invalid_keri_event(
+        self, mock_serder_class, mock_ipex_handler, mock_exchanger, mock_parser
+    ):
         """Test POST with invalid KERI event"""
         mock_serder_class.side_effect = Exception("Invalid KERI event format")
 
@@ -370,10 +397,9 @@ class TestVerifyResource(unittest.IsolatedAsyncioTestCase):
         )
 
         mock_req = Mock()
-        mock_req.media = self._make_async_media({
-            "event": {"invalid": "data"},
-            "attachment": "-AAB..."
-        })
+        mock_req.media = self._make_async_media(
+            {"event": {"invalid": "data"}, "attachment": "-AAB..."}
+        )
 
         mock_resp = Mock()
         mock_resp.status = None

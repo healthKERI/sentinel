@@ -5,9 +5,9 @@ Echelon Server
 echelon_server.app.credentialing package
 
 """
+
 import json
 from typing import Optional
-from urllib.parse import urlparse
 
 import requests
 
@@ -29,8 +29,14 @@ from sentinel.core.roots_of_trust import RootsOfTrustConfig
 logger = help.ogler.getLogger()
 
 
-
-def create_extended_ipex_grant(hby, hab, rgy, credential_said: str, recipient_aid: str, message: Optional[str] = None):
+def create_extended_ipex_grant(
+    hby,
+    hab,
+    rgy,
+    credential_said: str,
+    recipient_aid: str,
+    message: Optional[str] = None,
+):
     creder, prefixer, seqner, saider = rgy.reger.cloneCred(said=credential_said)
     if not creder:
         raise ValueError(f"Invalid credential said: {credential_said}")
@@ -43,7 +49,7 @@ def create_extended_ipex_grant(hby, hab, rgy, credential_said: str, recipient_ai
         m=message,
         d=creder.said,
         i=recipient_aid,
-        pd=percolated_discovery(hby, rgy, creder, None, "->")
+        pd=percolated_discovery(hby, rgy, creder, None, "->"),
     )
 
     print(json.dumps(grant_body.get("pd"), indent=2))
@@ -56,21 +62,25 @@ def create_extended_ipex_grant(hby, hab, rgy, credential_said: str, recipient_ai
 
     dt = helping.nowIso8601()
 
-    exn, end = exchanging.exchange(route="/ipex/grant/ext", payload=grant_body, sender=hab.pre, embeds=embeds, date=dt)
+    exn, end = exchanging.exchange(
+        route="/ipex/grant/ext",
+        payload=grant_body,
+        sender=hab.pre,
+        embeds=embeds,
+        date=dt,
+    )
     ims = hab.endorse(serder=exn, last=False, pipelined=False)
-    del ims[:exn.size]
+    del ims[: exn.size]
     ims.extend(end)
 
     return exn, ims
+
 
 def percolated_discovery(hby, rgy, creder, edges: Optional[dict] = None, sep="->"):
     edges = edges or dict()
     oobi = get_issuer_oobi(hby, creder)
 
-    edges[creder.said] = dict(
-        i=creder.issuer,
-        o=oobi
-    )
+    edges[creder.said] = dict(i=creder.issuer, o=oobi)
 
     creder_edges = creder.edge or {}
     for key, value in creder_edges.items():
@@ -90,6 +100,7 @@ def percolated_discovery(hby, rgy, creder, edges: Optional[dict] = None, sep="->
 
     return edges
 
+
 def get_issuer_anchor(rgy, creder) -> str:
     registry_said = creder.regi
     status = rgy.reger.tevers[registry_said].vcState(creder.said)
@@ -104,6 +115,7 @@ def get_issuer_anchor(rgy, creder) -> str:
     seqner = Seqner(qb64b=sealet)
     return seqner.snh
 
+
 def get_issuer_oobi(hby, creder) -> Optional[str]:
     issuer = creder.issuer
     for (key,), obr in hby.db.roobi.getItemIter():
@@ -112,8 +124,8 @@ def get_issuer_oobi(hby, creder) -> Optional[str]:
 
     return f"https://palantir.healthkeri.net/oobi/{issuer}"
 
-class IpexExtendedGrantHandler:
 
+class IpexExtendedGrantHandler:
     """
     Handler for extended IPEX grant `exn` messages with percolated discovery.
     This handler processes IPEX grant messages and validates credential chains.
@@ -138,7 +150,14 @@ class IpexExtendedGrantHandler:
 
     resource = "/ipex/grant/ext"
 
-    def __init__(self, hby, hab, rgy, params=None, roots_config: Optional[RootsOfTrustConfig] = None):
+    def __init__(
+        self,
+        hby,
+        hab,
+        rgy,
+        params=None,
+        roots_config: Optional[RootsOfTrustConfig] = None,
+    ):
         """
         Initializes an instance of the class with the provided parameters.
 
@@ -153,20 +172,22 @@ class IpexExtendedGrantHandler:
         self.hab = hab
         self.rgy = rgy
         self.rtr = routing.Router()
-        self.rvy = routing.Revery(
-            db=self.hby.db, rtr=self.rtr, lax=True, local=True
-        )
+        self.rvy = routing.Revery(db=self.hby.db, rtr=self.rtr, lax=True, local=True)
         self.kvy = eventing.Kevery(db=self.hby.db, lax=True, local=False, rvy=self.rvy)
         self.kvy.registerReplyRoutes(self.rtr)
         self.tvy = teventing.Tevery(db=self.hby.db, reger=self.rgy.reger)
         self.tvy.registerReplyRoutes(self.rtr)
         self.vry = verifying.Verifier(hby=self.hby, reger=self.rgy.reger)
 
-        self.psr = parsing.Parser(framed=True, kvy=self.kvy, tvy=self.tvy, vry=self.vry, rvy=self.rvy)
+        self.psr = parsing.Parser(
+            framed=True, kvy=self.kvy, tvy=self.tvy, vry=self.vry, rvy=self.rvy
+        )
 
         self.params = params or {}
         self.roots_config = roots_config
-        self.chain_validator = ChainValidator(hby, rgy, roots_config) if roots_config else None
+        self.chain_validator = (
+            ChainValidator(hby, rgy, roots_config) if roots_config else None
+        )
 
     def handle(self, serder, attachments=None, essr=None):
         """
@@ -184,13 +205,17 @@ class IpexExtendedGrantHandler:
         if grant is None:
             raise ValueError(f"exn message said={serder.said} not found")
 
-        route = grant.ked['r']
+        route = grant.ked["r"]
         if route != "/ipex/grant/ext":
-            raise ValueError(f"exn said={serder.said} is not an extended grant message, route={route}")
+            raise ValueError(
+                f"exn said={serder.said} is not an extended grant message, route={route}"
+            )
 
         pd = grant.get("a", {}).get("pd", None)
         if not pd:
-            raise ValueError(f"exn said={serder.said} does not contain a pd attribute for percolated discovery")
+            raise ValueError(
+                f"exn said={serder.said} does not contain a pd attribute for percolated discovery"
+            )
 
         self.process_percolated_discovery(pd)
 
@@ -208,7 +233,8 @@ class IpexExtendedGrantHandler:
                         for result in results:
                             errors = [f"  - {e.message}" for e in result.errors]
                             error_details.append(
-                                f"Root '{result.root_id}' ({result.root_title}):\n" + "\n".join(errors)
+                                f"Root '{result.root_id}' ({result.root_title}):\n"
+                                + "\n".join(errors)
                             )
                         error_msg = (
                             f"Credential {credential_said} failed validation against all "
@@ -224,7 +250,7 @@ class IpexExtendedGrantHandler:
                                 f"root '{result.root_id}' ({result.root_title})"
                             )
         return
-        embeds = grant.ked['e']
+        embeds = grant.ked["e"]
         acdc = embeds["acdc"]
 
         for label in ("anc", "reg", "iss", "acdc"):
@@ -235,8 +261,9 @@ class IpexExtendedGrantHandler:
 
         credential_said = acdc["d"]
         if not self.rgy.reger.saved.get(keys=credential_said):
-            raise ValueError(f"Credential said={credential_said} did not parse from message said={serder.said}")
-
+            raise ValueError(
+                f"Credential said={credential_said} did not parse from message said={serder.said}"
+            )
 
     def process_percolated_discovery(self, pd: dict):
         """
@@ -260,7 +287,9 @@ class IpexExtendedGrantHandler:
 
         for credential_said in credential_saids:
             if self.rgy.reger.saved.get(keys=(credential_said,)):
-                logger.info(f"Credential {credential_said} already in database, skipping")
+                logger.info(
+                    f"Credential {credential_said} already in database, skipping"
+                )
                 continue
 
             issuer_info = pd[credential_said]
@@ -271,13 +300,17 @@ class IpexExtendedGrantHandler:
 
             response = requests.get(oobi_url)
             if response.status_code != 200:
-                raise ValueError(f"Failed to resolve OOBI {oobi_url} for credential {credential_said}: status {response.status_code}")
+                raise ValueError(
+                    f"Failed to resolve OOBI {oobi_url} for credential {credential_said}: status {response.status_code}"
+                )
 
             self.psr.parse(ims=bytearray(response.content))
             self.kvy.processEscrows()
 
             if issuer_aid not in self.hby.kevers:
-                raise ValueError(f"Issuer AID {issuer_aid} not found in kevers after resolving OOBI {oobi_url}")
+                raise ValueError(
+                    f"Issuer AID {issuer_aid} not found in kevers after resolving OOBI {oobi_url}"
+                )
 
             registrar_url = self._get_registrar_url(issuer_aid, oobi_url)
             if not registrar_url:
@@ -286,7 +319,9 @@ class IpexExtendedGrantHandler:
             credential_url = f"{registrar_url.rstrip('/')}/oobi/{credential_said}"
             cred_response = requests.get(credential_url)
             if cred_response.status_code != 200:
-                raise ValueError(f"Failed to fetch credential {credential_said} from {credential_url}: status {cred_response.status_code}")
+                raise ValueError(
+                    f"Failed to fetch credential {credential_said} from {credential_url}: status {cred_response.status_code}"
+                )
 
             self.psr.parse(ims=bytearray(cred_response.content))
             self.kvy.processEscrows()
@@ -294,7 +329,9 @@ class IpexExtendedGrantHandler:
             self.vry.processEscrows()
 
             if not self.rgy.reger.saved.get(keys=(credential_said,)):
-                raise ValueError(f"Credential {credential_said} failed to parse from {credential_url}")
+                raise ValueError(
+                    f"Credential {credential_said} failed to parse from {credential_url}"
+                )
 
             logger.info(f"Successfully loaded credential {credential_said} from chain")
 
@@ -313,7 +350,7 @@ class IpexExtendedGrantHandler:
             The registrar URL if found, None otherwise
         """
         ends = self.hab.endsFor(issuer_aid)
-        if not "registrar" in ends:
+        if "registrar" not in ends:
             return None
 
         registrar = ends["registrar"]

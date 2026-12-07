@@ -107,7 +107,10 @@ async def async_run_verifier(args):
     """Async runner for the verifier server."""
     logger = help.ogler.getLogger()
 
-    with existing.existingHab(args.name, args.alias, args.base, args.bran) as (hby, hab):
+    with existing.existingHab(args.name, args.alias, args.base, args.bran) as (
+        hby,
+        hab,
+    ):
         rgy = Regery(hby, args.name)
 
         server = VerifierServer(

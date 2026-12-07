@@ -267,7 +267,9 @@ class RootsOfTrustConfig:
         """
         path = Path(config_path)
         if not path.exists():
-            raise FileNotFoundError(f"Roots of trust config file not found: {config_path}")
+            raise FileNotFoundError(
+                f"Roots of trust config file not found: {config_path}"
+            )
 
         with open(path, "r") as f:
             data = yaml.safe_load(f)

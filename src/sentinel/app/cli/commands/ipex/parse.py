@@ -12,7 +12,7 @@ from keri.app.cli.common import existing
 from keri.core import serdering
 from keri.vdr.credentialing import Regery
 
-from sentinel.core.ipexing import create_extended_ipex_grant, IpexExtendedGrantHandler
+from sentinel.core.ipexing import IpexExtendedGrantHandler
 
 d = "Runs a test command"
 parser = argparse.ArgumentParser(description=d)
@@ -43,7 +43,10 @@ parser.add_argument(
 
 
 def launch(args):
-    with existing.existingHab(args.name, args.alias, args.base, args.bran) as (hby, hab):
+    with existing.existingHab(args.name, args.alias, args.base, args.bran) as (
+        hby,
+        hab,
+    ):
         rgy = Regery(hby, args.name)
 
         with open("grant.cesr", "rb") as grant_file:
@@ -55,4 +58,3 @@ def launch(args):
 
             handler = IpexExtendedGrantHandler(hby, hab, rgy)
             handler.process_percolated_discovery(pd)
-

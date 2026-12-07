@@ -147,7 +147,11 @@ class VerifyResource:
 
         # Build bytearray and parse
         try:
-            atc = attachment.encode("utf-8") if isinstance(attachment, str) else attachment
+            atc = (
+                attachment.encode("utf-8")
+                if isinstance(attachment, str)
+                else attachment
+            )
             ims = bytearray(serder.raw)
             ims.extend(atc)
 

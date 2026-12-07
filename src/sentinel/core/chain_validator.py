@@ -332,14 +332,11 @@ class ChainValidator:
 
         # Build error message with alias if available
         allowed_str = ", ".join(
-            f"{aid} ({requirement.aliases.get(aid, 'unknown')})"
-            for aid in allowed_aids
+            f"{aid} ({requirement.aliases.get(aid, 'unknown')})" for aid in allowed_aids
         )
         return False, f"Issuer {issuer_aid} not in allowed list: [{allowed_str}]"
 
-    def _validate_edges(
-        self, creder, level_spec: ChainLevel, chain: List
-    ) -> List[str]:
+    def _validate_edges(self, creder, level_spec: ChainLevel, chain: List) -> List[str]:
         """
         Validate credential edges against edge requirements.
 
@@ -407,9 +404,7 @@ class ChainValidator:
             logger.warning(f"ChainValidator: Error checking revocation status: {e}")
             return False
 
-    def get_validation_summary(
-        self, results: List[ValidationResult]
-    ) -> Dict[str, Any]:
+    def get_validation_summary(self, results: List[ValidationResult]) -> Dict[str, Any]:
         """
         Get a summary of validation results.
 

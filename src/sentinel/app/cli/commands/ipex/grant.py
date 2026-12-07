@@ -54,10 +54,15 @@ def launch(args):
     # Resolve the passcode from --passcode-file before merging, so an
     # explicit --passcode still wins and the config-file merge below sees
     # an already-resolved args.bran.
-    with existing.existingHab(args.name, args.alias, args.base, args.bran) as (hby, hab):
+    with existing.existingHab(args.name, args.alias, args.base, args.bran) as (
+        hby,
+        hab,
+    ):
         rgy = Regery(hby, args.name)
 
-        exn, msg = create_extended_ipex_grant(hby, hab, rgy, args.said, "EFuzv-bG0g672ddljEGYl2nRQK9Ao2HZTQeYOT5xCt31")
+        exn, msg = create_extended_ipex_grant(
+            hby, hab, rgy, args.said, "EFuzv-bG0g672ddljEGYl2nRQK9Ao2HZTQeYOT5xCt31"
+        )
         with open("grant.cesr", "wb") as grant_file:
             grant_file.write(exn.raw)
             grant_file.write(msg)

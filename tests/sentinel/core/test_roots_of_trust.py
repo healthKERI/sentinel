@@ -174,7 +174,9 @@ class TestChainLevel(unittest.TestCase):
             "schema": {"said": "ESAID456", "title": "Another Schema"},
             "issuer": {"aid": "any"},
             "edges": [{"label": "auth", "target": {"type": "parent"}}],
-            "attributes": [{"path": "a.status", "operator": "equals", "value": "active"}],
+            "attributes": [
+                {"path": "a.status", "operator": "equals", "value": "active"}
+            ],
         }
         level = ChainLevel.from_dict(data)
 
@@ -256,9 +258,14 @@ class TestRootOfTrust(unittest.TestCase):
             "chain": [
                 {
                     "level": 0,
-                    "schema": {"said": "ESAID_HEALTHCARE", "title": "Healthcare Provider"},
+                    "schema": {
+                        "said": "ESAID_HEALTHCARE",
+                        "title": "Healthcare Provider",
+                    },
                     "issuer": {"aid": ["EAID1", "EAID2"]},
-                    "attributes": [{"path": "a.status", "operator": "equals", "value": "active"}],
+                    "attributes": [
+                        {"path": "a.status", "operator": "equals", "value": "active"}
+                    ],
                 },
                 {
                     "level": 1,
@@ -281,8 +288,16 @@ class TestRootOfTrust(unittest.TestCase):
             "title": "Test",
             "entry_point": {"schema_said": "E123", "title": "Entry"},
             "chain": [
-                {"level": 0, "schema": {"said": "E0", "title": "Level 0"}, "issuer": {"aid": "any"}},
-                {"level": 1, "schema": {"said": "E1", "title": "Level 1"}, "issuer": {"aid": "any"}},
+                {
+                    "level": 0,
+                    "schema": {"said": "E0", "title": "Level 0"},
+                    "issuer": {"aid": "any"},
+                },
+                {
+                    "level": 1,
+                    "schema": {"said": "E1", "title": "Level 1"},
+                    "issuer": {"aid": "any"},
+                },
             ],
         }
         root = RootOfTrust.from_dict(data)

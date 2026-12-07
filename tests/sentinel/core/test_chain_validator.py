@@ -4,20 +4,16 @@ Unit tests for sentinel.core.chain_validator module
 """
 
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
-from sentinel.core.chain_validator import ChainValidator, ValidationError, ValidationResult
+from sentinel.core.chain_validator import ChainValidator, ValidationResult
 from sentinel.core.roots_of_trust import (
-    AttributeRequirement,
     ChainLevel,
     EdgeRequirement,
     EdgeTarget,
-    EntryPoint,
     IssuerRequirement,
-    RootOfTrust,
     RootsOfTrustConfig,
     SchemaRequirement,
-    ValidationOptions,
 )
 
 
@@ -73,33 +69,41 @@ class TestChainValidator(unittest.TestCase):
         self.hby.kevers = {}
 
         # Create a simple roots config
-        self.roots_config = RootsOfTrustConfig.from_dict({
-            "roots_of_trust": [
-                {
-                    "id": "test-root",
-                    "title": "Test Root",
-                    "entry_point": {
-                        "schema_said": "ESCHEMA_ENTRY",
-                        "title": "Entry Schema",
-                    },
-                    "chain": [
-                        {
-                            "level": 0,
-                            "schema": {"said": "ESCHEMA_ENTRY", "title": "Entry"},
-                            "issuer": {"aid": ["EISSUER_ALLOWED"]},
-                            "attributes": [
-                                {"path": "a.status", "operator": "equals", "value": "active"}
-                            ],
-                        }
-                    ],
-                    "options": {"require_non_revoked": True},
-                }
-            ]
-        })
+        self.roots_config = RootsOfTrustConfig.from_dict(
+            {
+                "roots_of_trust": [
+                    {
+                        "id": "test-root",
+                        "title": "Test Root",
+                        "entry_point": {
+                            "schema_said": "ESCHEMA_ENTRY",
+                            "title": "Entry Schema",
+                        },
+                        "chain": [
+                            {
+                                "level": 0,
+                                "schema": {"said": "ESCHEMA_ENTRY", "title": "Entry"},
+                                "issuer": {"aid": ["EISSUER_ALLOWED"]},
+                                "attributes": [
+                                    {
+                                        "path": "a.status",
+                                        "operator": "equals",
+                                        "value": "active",
+                                    }
+                                ],
+                            }
+                        ],
+                        "options": {"require_non_revoked": True},
+                    }
+                ]
+            }
+        )
 
         self.validator = ChainValidator(self.hby, self.rgy, self.roots_config)
 
-    def _create_mock_credential(self, said, schema, issuer, attrib=None, edge=None, regi="EREG"):
+    def _create_mock_credential(
+        self, said, schema, issuer, attrib=None, edge=None, regi="EREG"
+    ):
         """Helper to create a mock credential"""
         mock_creder = MagicMock()
         mock_creder.said = said
@@ -198,27 +202,37 @@ class TestChainValidator(unittest.TestCase):
 
         self.assertEqual(len(results), 1)
         self.assertFalse(results[0].valid)
-        self.assertTrue(any("attributes" in e.field for e in results[0].errors if e.field))
+        self.assertTrue(
+            any("attributes" in e.field for e in results[0].errors if e.field)
+        )
 
     def test_validate_credential_schema_mismatch(self):
         """Test validation fails with schema mismatch at chain level"""
         # Create a root that expects a different schema at level 0
-        roots_config = RootsOfTrustConfig.from_dict({
-            "roots_of_trust": [
-                {
-                    "id": "schema-test",
-                    "title": "Schema Test",
-                    "entry_point": {"schema_said": "ESCHEMA_ENTRY", "title": "Entry"},
-                    "chain": [
-                        {
-                            "level": 0,
-                            "schema": {"said": "ESCHEMA_DIFFERENT", "title": "Different"},
-                            "issuer": {"aid": "any"},
-                        }
-                    ],
-                }
-            ]
-        })
+        roots_config = RootsOfTrustConfig.from_dict(
+            {
+                "roots_of_trust": [
+                    {
+                        "id": "schema-test",
+                        "title": "Schema Test",
+                        "entry_point": {
+                            "schema_said": "ESCHEMA_ENTRY",
+                            "title": "Entry",
+                        },
+                        "chain": [
+                            {
+                                "level": 0,
+                                "schema": {
+                                    "said": "ESCHEMA_DIFFERENT",
+                                    "title": "Different",
+                                },
+                                "issuer": {"aid": "any"},
+                            }
+                        ],
+                    }
+                ]
+            }
+        )
         validator = ChainValidator(self.hby, self.rgy, roots_config)
 
         mock_creder = self._create_mock_credential(
@@ -370,8 +384,15 @@ class TestChainValidator(unittest.TestCase):
     def test_get_validation_summary(self):
         """Test getting validation summary"""
         results = [
-            ValidationResult(root_id="root1", root_title="Root 1", valid=True, chain_validated=["A", "B"]),
-            ValidationResult(root_id="root2", root_title="Root 2", valid=False, chain_validated=["A"]),
+            ValidationResult(
+                root_id="root1",
+                root_title="Root 1",
+                valid=True,
+                chain_validated=["A", "B"],
+            ),
+            ValidationResult(
+                root_id="root2", root_title="Root 2", valid=False, chain_validated=["A"]
+            ),
         ]
         results[1].add_error(0, "ESAID", "Test error")
 

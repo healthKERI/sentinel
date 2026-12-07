@@ -8,7 +8,7 @@ Evaluates attribute requirements against credential payloads.
 
 import re
 from datetime import date, datetime
-from typing import Any, List, Optional
+from typing import Any, List
 
 from sentinel.core.roots_of_trust import AttributeRequirement
 
@@ -65,13 +65,21 @@ class AttributeMatcher:
 
         # Numeric operators
         if operator == "gt":
-            return self._compare_numeric(actual_value, expected_value, lambda a, b: a > b)
+            return self._compare_numeric(
+                actual_value, expected_value, lambda a, b: a > b
+            )
         if operator == "gte":
-            return self._compare_numeric(actual_value, expected_value, lambda a, b: a >= b)
+            return self._compare_numeric(
+                actual_value, expected_value, lambda a, b: a >= b
+            )
         if operator == "lt":
-            return self._compare_numeric(actual_value, expected_value, lambda a, b: a < b)
+            return self._compare_numeric(
+                actual_value, expected_value, lambda a, b: a < b
+            )
         if operator == "lte":
-            return self._compare_numeric(actual_value, expected_value, lambda a, b: a <= b)
+            return self._compare_numeric(
+                actual_value, expected_value, lambda a, b: a <= b
+            )
 
         # String operators
         if operator == "contains":
@@ -167,7 +175,7 @@ class AttributeMatcher:
 
     def _compare_equals(self, actual: Any, expected: Any) -> bool:
         """Compare two values for equality, handling type coercion."""
-        if type(actual) == type(expected):
+        if actual is type(expected):
             return actual == expected
 
         # Try string comparison
@@ -177,8 +185,12 @@ class AttributeMatcher:
         """Compare values numerically or as strings (for dates)."""
         try:
             # Try numeric comparison
-            actual_num = float(actual) if not isinstance(actual, (int, float)) else actual
-            expected_num = float(expected) if not isinstance(expected, (int, float)) else expected
+            actual_num = (
+                float(actual) if not isinstance(actual, (int, float)) else actual
+            )
+            expected_num = (
+                float(expected) if not isinstance(expected, (int, float)) else expected
+            )
             return comparator(actual_num, expected_num)
         except (ValueError, TypeError):
             pass

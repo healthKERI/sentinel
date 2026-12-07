@@ -4,7 +4,7 @@ Unit tests for sentinel.core.attribute_matcher module
 """
 
 import unittest
-from datetime import date, datetime
+from datetime import date
 
 from sentinel.core.attribute_matcher import AttributeMatcher
 from sentinel.core.roots_of_trust import AttributeRequirement
@@ -73,14 +73,18 @@ class TestAttributeMatcher(unittest.TestCase):
     def test_not_equals_operator_success(self):
         """Test not_equals operator with different value"""
         attrib = {"a": {"status": "active"}}
-        req = AttributeRequirement(path="a.status", operator="not_equals", value="inactive")
+        req = AttributeRequirement(
+            path="a.status", operator="not_equals", value="inactive"
+        )
 
         self.assertTrue(self.matcher.matches(attrib, req))
 
     def test_not_equals_operator_failure(self):
         """Test not_equals operator with matching value"""
         attrib = {"a": {"status": "active"}}
-        req = AttributeRequirement(path="a.status", operator="not_equals", value="active")
+        req = AttributeRequirement(
+            path="a.status", operator="not_equals", value="active"
+        )
 
         self.assertFalse(self.matcher.matches(attrib, req))
 
@@ -124,7 +128,9 @@ class TestAttributeMatcher(unittest.TestCase):
     def test_numeric_comparison_with_dates(self):
         """Test numeric comparison works with ISO date strings"""
         attrib = {"a": {"validUntil": "2025-12-31"}}
-        req = AttributeRequirement(path="a.validUntil", operator="gte", value="2024-01-01")
+        req = AttributeRequirement(
+            path="a.validUntil", operator="gte", value="2024-01-01"
+        )
 
         self.assertTrue(self.matcher.matches(attrib, req))
 
@@ -161,21 +167,27 @@ class TestAttributeMatcher(unittest.TestCase):
     def test_ends_with_operator_success(self):
         """Test ends_with operator with matching suffix"""
         attrib = {"a": {"email": "user@example.com"}}
-        req = AttributeRequirement(path="a.email", operator="ends_with", value="@example.com")
+        req = AttributeRequirement(
+            path="a.email", operator="ends_with", value="@example.com"
+        )
 
         self.assertTrue(self.matcher.matches(attrib, req))
 
     def test_regex_operator_success(self):
         """Test regex operator with matching pattern"""
         attrib = {"a": {"phone": "+1-555-123-4567"}}
-        req = AttributeRequirement(path="a.phone", operator="regex", value=r"\+\d-\d{3}-\d{3}-\d{4}")
+        req = AttributeRequirement(
+            path="a.phone", operator="regex", value=r"\+\d-\d{3}-\d{3}-\d{4}"
+        )
 
         self.assertTrue(self.matcher.matches(attrib, req))
 
     def test_regex_operator_failure(self):
         """Test regex operator with non-matching pattern"""
         attrib = {"a": {"phone": "invalid"}}
-        req = AttributeRequirement(path="a.phone", operator="regex", value=r"\+\d-\d{3}-\d{3}-\d{4}")
+        req = AttributeRequirement(
+            path="a.phone", operator="regex", value=r"\+\d-\d{3}-\d{3}-\d{4}"
+        )
 
         self.assertFalse(self.matcher.matches(attrib, req))
 
@@ -191,28 +203,36 @@ class TestAttributeMatcher(unittest.TestCase):
     def test_in_operator_success(self):
         """Test in operator with value in list"""
         attrib = {"a": {"role": "admin"}}
-        req = AttributeRequirement(path="a.role", operator="in", value=["admin", "moderator", "user"])
+        req = AttributeRequirement(
+            path="a.role", operator="in", value=["admin", "moderator", "user"]
+        )
 
         self.assertTrue(self.matcher.matches(attrib, req))
 
     def test_in_operator_failure(self):
         """Test in operator with value not in list"""
         attrib = {"a": {"role": "guest"}}
-        req = AttributeRequirement(path="a.role", operator="in", value=["admin", "moderator", "user"])
+        req = AttributeRequirement(
+            path="a.role", operator="in", value=["admin", "moderator", "user"]
+        )
 
         self.assertFalse(self.matcher.matches(attrib, req))
 
     def test_not_in_operator_success(self):
         """Test not_in operator with value not in list"""
         attrib = {"a": {"role": "admin"}}
-        req = AttributeRequirement(path="a.role", operator="not_in", value=["banned", "suspended"])
+        req = AttributeRequirement(
+            path="a.role", operator="not_in", value=["banned", "suspended"]
+        )
 
         self.assertTrue(self.matcher.matches(attrib, req))
 
     def test_not_in_operator_failure(self):
         """Test not_in operator with value in list"""
         attrib = {"a": {"role": "banned"}}
-        req = AttributeRequirement(path="a.role", operator="not_in", value=["banned", "suspended"])
+        req = AttributeRequirement(
+            path="a.role", operator="not_in", value=["banned", "suspended"]
+        )
 
         self.assertFalse(self.matcher.matches(attrib, req))
 
@@ -221,7 +241,9 @@ class TestAttributeMatcher(unittest.TestCase):
     def test_deeply_nested_path(self):
         """Test accessing deeply nested values"""
         attrib = {"a": {"b": {"c": {"d": "deep_value"}}}}
-        req = AttributeRequirement(path="a.b.c.d", operator="equals", value="deep_value")
+        req = AttributeRequirement(
+            path="a.b.c.d", operator="equals", value="deep_value"
+        )
 
         self.assertTrue(self.matcher.matches(attrib, req))
 
@@ -253,7 +275,9 @@ class TestAttributeMatcher(unittest.TestCase):
         """Test comparison with ${today}"""
         future_date = "2099-12-31"
         attrib = {"a": {"validUntil": future_date}}
-        req = AttributeRequirement(path="a.validUntil", operator="gte", value="${today}")
+        req = AttributeRequirement(
+            path="a.validUntil", operator="gte", value="${today}"
+        )
 
         self.assertTrue(self.matcher.matches(attrib, req))
 
