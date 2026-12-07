@@ -56,7 +56,7 @@ def create_extended_ipex_grant(hby, hab, rgy, credential_said: str, recipient_ai
 
     dt = helping.nowIso8601()
 
-    exn, end = exchanging.exchange(route="/ipex/grant/ex", payload=grant_body, sender=hab.pre, embeds=embeds, date=dt)
+    exn, end = exchanging.exchange(route="/ipex/grant/ext", payload=grant_body, sender=hab.pre, embeds=embeds, date=dt)
     ims = hab.endorse(serder=exn, last=False, pipelined=False)
     del ims[:exn.size]
     ims.extend(end)
@@ -115,8 +115,8 @@ def get_issuer_oobi(hby, creder) -> Optional[str]:
 class IpexExtendedGrantHandler:
 
     """
-    Handler for essr encoded `exn` messages used to secure other messages intended for another recipient.
-    This handler verifies the signer is correctly encryped in the payload and that the recipient was signed
+    Handler for extended IPEX grant `exn` messages with percolated discovery.
+    This handler processes IPEX grant messages and validates credential chains.
 
     on
         {
@@ -124,18 +124,19 @@ class IpexExtendedGrantHandler:
            "t": "exn",                                             // peer to peer message ilk
            "d": "EAhDiMFIINHBIn139nSG7QlNj7Sa2YHdZDIvzRYylQeE",
            "dt": "2020-08-22T17:50:12.988921+00:00"
-           "r": "/essr/req",
+           "r": "/ipex/grant/ext",
            "q": {
             }
            "a": '{
-              "d": "6AA-AABWcUNwTFZON3I4WV9tV1VRSDFpWS10WW5RMjVFb3V4SWtheGxHZHRreWdRM1oxYzVx...",
-              "i": "EAhDiMFIINHBIn139nSG7QlNj7Sa2YHdZDIvzRYylQeE"
+              "d": "credential_said...",
+              "i": "recipient_aid...",
+              "pd": { ... percolated discovery ... }
            }
         }-AABAA1o61PgMhwhi89FES_vwYeSbbWnVuELV_jv7Yv6f5zNiOLnj1ZZa4MW2c6Z_vZDt55QUnLaiaikE-d_ApsFEgCA
 
     """
 
-    resource = "/essr/req"
+    resource = "/ipex/grant/ext"
 
     def __init__(self, hby, hab, rgy, params=None, roots_config: Optional[RootsOfTrustConfig] = None):
         """
@@ -184,8 +185,8 @@ class IpexExtendedGrantHandler:
             raise ValueError(f"exn message said={serder.said} not found")
 
         route = grant.ked['r']
-        if route != "/ipex/grant":
-            raise ValueError(f"exn said={serder.said} is not a grant message, route={route}")
+        if route != "/ipex/grant/ext":
+            raise ValueError(f"exn said={serder.said} is not an extended grant message, route={route}")
 
         pd = grant.get("a", {}).get("pd", None)
         if not pd:
