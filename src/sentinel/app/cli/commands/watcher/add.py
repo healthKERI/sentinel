@@ -9,8 +9,8 @@ import argparse
 
 import requests
 from keri import help
-from keri.app import connecting
-from keri.app.cli.common import existing
+from keri.app import Organizer
+from keri.cli.common import existing
 
 from sentinel.framework.watching import LocalWatcherConnector
 
@@ -78,7 +78,7 @@ def add(args):
         hby,
         hab,
     ):
-        org = connecting.Organizer(hby=hby)
+        org = Organizer(hby=hby)
         watr = ""
         if args.watcher in hby.kevers:
             watr = args.watcher

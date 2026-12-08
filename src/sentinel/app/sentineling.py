@@ -10,6 +10,7 @@ from typing import List
 from kept.hk.configing import HealthKERIConfig
 from kept.hk.essring import APIClient
 from keri import help
+from keri.kering import Vrsn_1_0
 from keri.app import habbing
 from keri.vdr import credentialing
 
@@ -64,7 +65,7 @@ async def setup_local(
     hby = habbing.Habery(name=name, base=base, bran=bran)
     hab = hby.habByName(alias)
     if hab is None:
-        hab = hby.makeHab(name=alias, transferable=False)
+        hab = hby.makeHab(name=alias, transferable=False, version=Vrsn_1_0)
 
     logger.info(f"Local watcher AID: {hab.pre}")
 

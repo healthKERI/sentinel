@@ -10,6 +10,7 @@ CESR format in files and directories.
 from pathlib import Path
 
 from keri import help
+from keri.kering import Vrsn_1_0
 from keri.app import signing
 from keri.app.habbing import Habery
 from keri.vdr.credentialing import Regery
@@ -42,10 +43,10 @@ async def export_kel(hby: Habery, aid: str, export_dir: str) -> bool:
 
         # Generate CESR stream for the KEL
         kel_bytes = bytearray()
-        for msg in hby.db.cloneDelegation(kever=kever):
+        for msg in hby.db.cloneDelegation(kever=kever, gvrsn=kever.version):
             kel_bytes.extend(msg)
 
-        for msg in hby.db.clonePreIter(pre=aid):
+        for msg in hby.db.clonePreIter(pre=aid, gvrsn=kever.version):
             kel_bytes.extend(msg)
 
         # Create directory structure: {export_dir}/kel/
@@ -77,8 +78,8 @@ async def export_credential(rgy: Regery, credential_said: str, export_dir: str) 
         if not creder:
             return False
 
-        if creder.regi is not None:
-            export_tel(rgy, creder.regi, export_dir)
+        if creder.regid is not None:
+            export_tel(rgy, creder.regid, export_dir)
             export_tel(rgy, creder.said, export_dir)
 
         chains = creder.edge if creder.edge is not None else {}
@@ -150,7 +151,8 @@ def export_tel(rgy: Regery, regk, export_dir: str) -> bool:
     # Write to file: {aid}.cesr
     output_path = tel_dir / f"{regk}.cesr"
     with open(output_path, "wb") as f:
-        for msg in rgy.reger.clonePreIter(pre=regk):
+        # TEL events only exist in KERI 1.0; keep 1.0 attachment codes
+        for msg in rgy.reger.clonePreIter(pre=regk, gvrsn=Vrsn_1_0):
             f.write(msg)
 
     return True

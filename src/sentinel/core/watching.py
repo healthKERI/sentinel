@@ -15,7 +15,7 @@ from typing import Dict, Any, Optional, Set
 
 from kept.hk.essring import APIClient
 from keri import help, kering
-from keri.app.connecting import Organizer
+from keri.app import Organizer
 from keri.app.habbing import Habery
 from keri.core import coring, parsing
 from keri.vdr.credentialing import Regery
@@ -283,7 +283,7 @@ async def add_watched_identifier(
         wit = random.choice(kever.wits)
         urls = {
             keys[1]: loc.url
-            for keys, loc in hby.db.locs.getItemIter(keys=(wit,))
+            for keys, loc in hby.db.locs.getTopItemIter(keys=(wit,))
             if loc.url
         }
         if not urls:
@@ -820,7 +820,7 @@ class ObvsSocketListener:
             success_count = 0
             error_count = 0
 
-            for (cid, aid, oid), observed in self.hby.db.obvs.getItemIter():
+            for (cid, aid, oid), observed in self.hby.db.obvs.getTopItemIter():
                 try:
                     # Check if entry has datetime and is newer than last check
                     if not hasattr(observed, "datetime") or not observed.datetime:

@@ -8,7 +8,7 @@ Watcher command line interface
 
 import argparse
 
-from keri.app.cli.common import existing
+from keri.cli.common import existing
 from keri.vdr.credentialing import Regery
 
 from sentinel.core.ipexing import create_extended_ipex_grant

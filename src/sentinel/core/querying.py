@@ -296,7 +296,9 @@ class Receiptor:
 
                     msg_bytes.extend(schemes(self.hby.db, eids=ewits))
 
-                rserder = eventing.receipt(pre=hab.pre, sn=sn, said=ser.said)
+                rserder = eventing.receipt(
+                    pre=hab.pre, sn=sn, said=ser.said, version=ser.pvrsn, kind=ser.kind
+                )
                 msg_bytes.extend(rserder.raw)
                 msg_bytes.extend(
                     core.Counter(

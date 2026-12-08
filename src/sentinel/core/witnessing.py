@@ -109,7 +109,7 @@ class Watcher:
         )
 
         self.watched_identifiers = set()
-        for (_, _, oid), _ in self.hby.db.obvs.getItemIter(
+        for (_, _, oid), _ in self.hby.db.obvs.getTopItemIter(
             keys=(
                 self.cid,
                 self.hab.pre,
@@ -247,7 +247,7 @@ class SentinelLauncher:
 
     async def watch_watched(self):
         """Check watched AIDs and launch sentinels as needed"""
-        for (_, _, oid), observed in self.hby.db.obvs.getItemIter(
+        for (_, _, oid), observed in self.hby.db.obvs.getTopItemIter(
             keys=(
                 self.cid,
                 self.hab.pre,
@@ -813,7 +813,7 @@ class LocalSocketListener:
             success_count = 0
             error_count = 0
 
-            for (cid, aid, oid), observed in self.hby.db.obvs.getItemIter():
+            for (cid, aid, oid), observed in self.hby.db.obvs.getTopItemIter():
                 try:
                     # Check if entry has datetime and is newer than last check
                     if not hasattr(observed, "datetime") or not observed.datetime:
@@ -879,7 +879,7 @@ class LocalSocketListener:
             logger.exception(f"LocalSocketListener: Error in _check_and_add_obvs: {e}")
 
     async def _resolve_oobis(self):
-        for (oobi,), oobi_record in self.hby.db.oobis.getItemIter():
+        for (oobi,), oobi_record in self.hby.db.oobis.getTopItemIter():
             async with httpx.AsyncClient() as client:
                 response = await client.get(oobi)
                 if response.status_code == 200:

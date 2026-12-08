@@ -14,6 +14,7 @@ Usage:
 """
 import requests
 from keri.app import habbing
+from keri.kering import Vrsn_1_0
 
 from sentinel.framework import EventHandler, register_handler, run, KELEvent
 from sentinel.framework.watching import LocalWatcherConnector
@@ -55,7 +56,7 @@ if __name__ == "__main__":
 
     hby = habbing.Habery(name="analyzer_db", base="keri-analyzer", bran=None)
     if (hab := hby.habByName(hby.name)) is None:
-        hab = hby.makeHab(name=hby.name, transferable=True)
+        hab = hby.makeHab(name=hby.name, transferable=True, version=Vrsn_1_0)
     response = requests.get("http://127.0.0.1:5643/oobi/EOVB5igm-Qpcr1aRRNcCEeIMELys8USWsYNBwqOT0LWI/witness")
     hby.psr.parse(ims=response.content)
 

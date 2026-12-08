@@ -18,7 +18,7 @@ import requests
 from keri.core import coring
 from keri import help
 from keri import kering
-from keri.app import connecting
+from keri.app import Organizer
 from keri.core import routing, eventing, parsing, scheming, serdering
 from keri.db import basing
 from keri.end import ending
@@ -52,7 +52,7 @@ class Oobiery:
         if self.rvy is not None:
             self.register_reply_routes(self.rvy.rtr)
 
-        self.org = connecting.Organizer(hby=self.hby)
+        self.org = Organizer(hby=self.hby)
         self.client = httpx.AsyncClient(timeout=30.0)
 
         # Set up a local parser for returned events from OOBI queries.
@@ -110,7 +110,7 @@ class Oobiery:
         There should be only one OOBIERY that minds the OOBI table, this should read from the table like an escrow
 
         """
-        for (url,), obr in self.hby.db.oobis.getItemIter():
+        for (url,), obr in self.hby.db.oobis.getTopItemIter():
             try:
                 # Don't process OOBIs we've already resolved or are in escrow being retried
                 if (
@@ -215,7 +215,7 @@ class Oobiery:
                 else:
                     result = Result.failed
 
-            except (kering.ValidationError, ValueError):
+            except kering.ValidationError, ValueError:
                 result = Result.failed
 
             obr.state = result
@@ -239,7 +239,7 @@ class Oobiery:
                 self.hby.db.roobi.put(keys=(url,), val=obr)
                 return
 
-            except (kering.ValidationError, ValueError):
+            except kering.ValidationError, ValueError:
                 pass
 
             try:
@@ -275,7 +275,7 @@ class Oobiery:
 
     def process_moobis(self):
         """Process Client responses by parsing the messages and removing the client/doer"""
-        for (url,), obr in self.hby.db.moobi.getItemIter():
+        for (url,), obr in self.hby.db.moobi.getTopItemIter():
             result = Result.resolved
             complete = True
             for oobi in obr.urls:
@@ -293,7 +293,7 @@ class Oobiery:
 
     def process_retries(self):
         """Process Client responses by parsing the messages and removing the client/doer"""
-        for (url,), obr in self.hby.db.eoobi.getItemIter():
+        for (url,), obr in self.hby.db.eoobi.getTopItemIter():
             last = helping.fromIso8601(obr.date)
             now = helping.nowUTC()
             if (now - last) > datetime.timedelta(seconds=self.RetryDelay):
@@ -433,7 +433,7 @@ class Oobiery:
 
 
 def load_oobi(hby, oobi: str, alias: Optional[str] = None):
-    org = connecting.Organizer(hby=hby)
+    org = Organizer(hby=hby)
     purl = urlparse(oobi)
     match = OOBI_RE.match(purl.path)
     if not match:

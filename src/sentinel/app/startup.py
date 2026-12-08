@@ -74,7 +74,7 @@ async def initialize_watched_credentials(
                 # Local mode: Process sequentially
                 # Get all watched identifiers from obvs database
                 watched_oids = []
-                for (cid, aid, oid), observed in hby.db.obvs.getItemIter(
+                for (cid, aid, oid), observed in hby.db.obvs.getTopItemIter(
                     keys=(hab.pre,)
                 ):
                     if observed.enabled:
