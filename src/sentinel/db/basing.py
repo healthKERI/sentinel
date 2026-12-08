@@ -80,7 +80,7 @@ class SentinelBaser(dbing.LMDBer):
         )
 
         # Most recent witness query records
-        self.witq = koming.Komer(db=self, subkey="witq.", schema=WitnessQuery)
+        self.witq = koming.Komer(db=self, subkey="witq.", klas=WitnessQuery)
 
         # Most recent watched events
         self.watched_scan_index = subing.CesrSuber(

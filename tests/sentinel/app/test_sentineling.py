@@ -6,6 +6,8 @@ Unit tests for sentinel.app.sentineling module
 import unittest
 from unittest.mock import Mock, patch, AsyncMock
 
+from keri.kering import Vrsn_1_0
+
 from sentinel.app.sentineling import setup_local, setup_hk
 
 
@@ -229,7 +231,7 @@ class TestSetupLocal(unittest.IsolatedAsyncioTestCase):
 
             # Verify makeHab was called to create the hab
             mock_hby.makeHab.assert_called_once_with(
-                name="testalias", transferable=False
+                name="testalias", transferable=False, version=Vrsn_1_0
             )
 
             # Verify result is successful (watcher + oobiery)

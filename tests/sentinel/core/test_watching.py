@@ -248,7 +248,7 @@ class TestAddWatchedIdentifier(unittest.IsolatedAsyncioTestCase):
         # Setup witness location with HTTPS
         mock_loc = Mock()
         mock_loc.url = "https://witness.example.com"
-        self.mock_hby.db.locs.getItemIter = Mock(
+        self.mock_hby.db.locs.getTopItemIter = Mock(
             return_value=[(("EWitness123", "https"), mock_loc)]
         )
 
@@ -296,7 +296,7 @@ class TestAddWatchedIdentifier(unittest.IsolatedAsyncioTestCase):
         # Setup witness location with only HTTP
         mock_loc = Mock()
         mock_loc.url = "http://witness.example.com"
-        self.mock_hby.db.locs.getItemIter = Mock(
+        self.mock_hby.db.locs.getTopItemIter = Mock(
             return_value=[(("EWitness123", "http"), mock_loc)]
         )
 
@@ -362,7 +362,7 @@ class TestAddWatchedIdentifier(unittest.IsolatedAsyncioTestCase):
         mock_kever.wits = ["EWitness123"]
 
         self.mock_hby.kevers = {self.watched_aid: mock_kever}
-        self.mock_hby.db.locs.getItemIter = Mock(return_value=[])
+        self.mock_hby.db.locs.getTopItemIter = Mock(return_value=[])
 
         with patch("sentinel.core.watching.random.choice", return_value="EWitness123"):
             # Call function
@@ -390,7 +390,7 @@ class TestAddWatchedIdentifier(unittest.IsolatedAsyncioTestCase):
 
         mock_loc = Mock()
         mock_loc.url = "https://witness.example.com"
-        self.mock_hby.db.locs.getItemIter = Mock(
+        self.mock_hby.db.locs.getTopItemIter = Mock(
             return_value=[(("EWitness123", "https"), mock_loc)]
         )
 
@@ -432,7 +432,7 @@ class TestAddWatchedIdentifier(unittest.IsolatedAsyncioTestCase):
         # Setup witness location
         mock_loc = Mock()
         mock_loc.url = "https://witness.example.com"
-        self.mock_hby.db.locs.getItemIter = Mock(
+        self.mock_hby.db.locs.getTopItemIter = Mock(
             return_value=[(("EWitness123", "https"), mock_loc)]
         )
 
@@ -679,7 +679,7 @@ class TestAddWatchedIdentifier(unittest.IsolatedAsyncioTestCase):
         # Setup witness location
         mock_loc = Mock()
         mock_loc.url = "https://witness.example.com"
-        self.mock_hby.db.locs.getItemIter = Mock(
+        self.mock_hby.db.locs.getTopItemIter = Mock(
             return_value=[(("EWitness123", "https"), mock_loc)]
         )
 
@@ -806,7 +806,7 @@ class TestWatchedAdjudicationPoller(unittest.IsolatedAsyncioTestCase):
         poller.stop()
         try:
             await asyncio.wait_for(task, timeout=0.5)
-        except (asyncio.CancelledError, asyncio.TimeoutError):
+        except asyncio.CancelledError, asyncio.TimeoutError:
             pass
 
     async def test_stop(self):
@@ -828,7 +828,7 @@ class TestWatchedAdjudicationPoller(unittest.IsolatedAsyncioTestCase):
         # Wait for task to finish
         try:
             await asyncio.wait_for(task, timeout=0.5)
-        except (asyncio.CancelledError, asyncio.TimeoutError):
+        except asyncio.CancelledError, asyncio.TimeoutError:
             pass
 
         self.assertTrue(task.cancelled() or task.done())
@@ -1042,7 +1042,7 @@ class TestObvsSocketListener(unittest.IsolatedAsyncioTestCase):
             listener.stop()
             try:
                 await asyncio.wait_for(task, timeout=0.5)
-            except (asyncio.CancelledError, asyncio.TimeoutError):
+            except asyncio.CancelledError, asyncio.TimeoutError:
                 pass
 
     async def test_stop(self):
@@ -1065,7 +1065,7 @@ class TestObvsSocketListener(unittest.IsolatedAsyncioTestCase):
             # Wait for task to finish
             try:
                 await asyncio.wait_for(task, timeout=0.5)
-            except (asyncio.CancelledError, asyncio.TimeoutError):
+            except asyncio.CancelledError, asyncio.TimeoutError:
                 pass
 
             self.assertTrue(task.cancelled() or task.done())
@@ -1172,7 +1172,7 @@ class TestObvsSocketListener(unittest.IsolatedAsyncioTestCase):
         mock_observed.datetime = "2024-01-02T00:00:00+00:00"
         mock_observed.name = "TestObvs"
 
-        self.mock_hby.db.obvs.getItemIter.return_value = [
+        self.mock_hby.db.obvs.getTopItemIter.return_value = [
             (("cid1", "aid1", "oid1"), mock_observed)
         ]
 
@@ -1216,7 +1216,7 @@ class TestObvsSocketListener(unittest.IsolatedAsyncioTestCase):
         mock_observed.datetime = "2024-01-01T00:00:00+00:00"  # Older than last check
         mock_observed.name = "TestObvs"
 
-        self.mock_hby.db.obvs.getItemIter.return_value = [
+        self.mock_hby.db.obvs.getTopItemIter.return_value = [
             (("cid1", "aid1", "oid1"), mock_observed)
         ]
 
@@ -1249,7 +1249,7 @@ class TestObvsSocketListener(unittest.IsolatedAsyncioTestCase):
         mock_observed.datetime = None  # No datetime
         mock_observed.name = "TestObvs"
 
-        self.mock_hby.db.obvs.getItemIter.return_value = [
+        self.mock_hby.db.obvs.getTopItemIter.return_value = [
             (("cid1", "aid1", "oid1"), mock_observed)
         ]
 

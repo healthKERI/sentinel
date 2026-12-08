@@ -148,7 +148,7 @@ class AttributeMatcher:
                 try:
                     index = int(part)
                     current = current[index]
-                except (ValueError, IndexError):
+                except ValueError, IndexError:
                     return None
             else:
                 return None
@@ -192,13 +192,13 @@ class AttributeMatcher:
                 float(expected) if not isinstance(expected, (int, float)) else expected
             )
             return comparator(actual_num, expected_num)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             pass
 
         # Try string comparison (works for ISO dates)
         try:
             return comparator(str(actual), str(expected))
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return False
 
     def _compare_string_contains(self, actual: Any, expected: Any) -> bool:

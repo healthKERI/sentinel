@@ -260,7 +260,14 @@ async def rotate_witness(server_hby: Habery, server_hab: Hab, witness_aid, otp):
         ConfigurationError: If rotation parameters are invalid.
 
     """
-    server_hab.rotate(isith="1", ncount=1, nsith="1", toad=1, adds=[witness_aid])
+    server_hab.rotate(
+        isith="1",
+        ncount=1,
+        nsith="1",
+        toad=1,
+        adds=[witness_aid],
+        version=server_hab.kever.version,
+    )
 
     time = helping.nowIso8601()
     auths = {witness_aid: f"{otp.at(helping.fromIso8601(time))}#{time}"}

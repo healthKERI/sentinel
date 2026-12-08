@@ -11,7 +11,7 @@ import logging
 import signal
 
 from keri import help
-from keri.app.cli.common import existing
+from keri.cli.common import existing
 from keri.vdr.credentialing import Regery
 
 from sentinel.core.verifying import VerifierServer

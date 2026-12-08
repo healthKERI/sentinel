@@ -8,7 +8,7 @@ Watcher command line interface
 
 import argparse
 
-from keri.app.cli.common import existing
+from keri.cli.common import existing
 from keri.core import serdering
 from keri.vdr.credentialing import Regery
 

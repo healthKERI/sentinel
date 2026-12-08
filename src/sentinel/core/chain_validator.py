@@ -206,7 +206,7 @@ class ChainValidator:
 
             # Validate issuer
             issuer_valid, issuer_error = self._validate_issuer(
-                level_creder.issuer, level_spec.issuer
+                level_creder.israid, level_spec.issuer
             )
             if not issuer_valid:
                 result.add_error(
@@ -391,7 +391,7 @@ class ChainValidator:
             True if revoked, False otherwise
         """
         try:
-            registry_said = creder.regi
+            registry_said = creder.regid
             if registry_said not in self.rgy.reger.tevers:
                 return False
 

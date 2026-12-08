@@ -15,11 +15,9 @@ from keri import help
 from keri.app import signing
 from keri.core import coring, eventing, parsing, routing
 from keri.vdr import eventing as teventing
-from keri.core.coring import Seqner
 from keri.core.serdering import SerderKERI
-from keri.db.dbing import dgKey
 from keri.help import helping
-from keri.kering import Ilks
+from keri.kering import Ilks, Vrsn_1_0
 from keri.peer import exchanging
 from keri.vdr import verifying
 
@@ -42,7 +40,7 @@ def create_extended_ipex_grant(
         raise ValueError(f"Invalid credential said: {credential_said}")
 
     schemer = hby.db.schema.get(keys=(creder.schema,))
-    print(f"{schemer.sed.get("title")}: {creder.issuer}")
+    logger.debug(f"{schemer.sed.get("title")}: {creder.israid}")
 
     message = message or ""
     grant_body = dict(
@@ -52,7 +50,7 @@ def create_extended_ipex_grant(
         pd=percolated_discovery(hby, rgy, creder, None, "->"),
     )
 
-    print(json.dumps(grant_body.get("pd"), indent=2))
+    logger.debug(json.dumps(grant_body.get("pd"), indent=2))
 
     acdc = signing.serialize(creder, prefixer, seqner, saider)
 
@@ -62,14 +60,15 @@ def create_extended_ipex_grant(
 
     dt = helping.nowIso8601()
 
-    exn, end = exchanging.exchange(
+    exn, end = exchanging.specialExchange(
         route="/ipex/grant/ext",
-        payload=grant_body,
+        attributes=grant_body,
         sender=hab.pre,
         embeds=embeds,
-        date=dt,
+        stamp=dt,
+        version=Vrsn_1_0,
     )
-    ims = hab.endorse(serder=exn, last=False, pipelined=False)
+    ims = hab.endorse(serder=exn, last=False, framed=True, gvrsn=hab.kever.version)
     del ims[: exn.size]
     ims.extend(end)
 
@@ -80,7 +79,7 @@ def percolated_discovery(hby, rgy, creder, edges: Optional[dict] = None, sep="->
     edges = edges or dict()
     oobi = get_issuer_oobi(hby, creder)
 
-    edges[creder.said] = dict(i=creder.issuer, o=oobi)
+    edges[creder.said] = dict(i=creder.israid, o=oobi)
 
     creder_edges = creder.edge or {}
     for key, value in creder_edges.items():
@@ -94,7 +93,7 @@ def percolated_discovery(hby, rgy, creder, edges: Optional[dict] = None, sep="->
                 continue
 
             schemer = hby.db.schema.get(keys=(edge_creder.schema,))
-            print(f"{sep}{schemer.sed.get("title")}: {edge_creder.issuer}")
+            logger.debug(f"{sep}{schemer.sed.get("title")}: {edge_creder.israid}")
 
             edges = percolated_discovery(hby, rgy, edge_creder, edges, sep=f"{sep}->")
 
@@ -102,7 +101,7 @@ def percolated_discovery(hby, rgy, creder, edges: Optional[dict] = None, sep="->
 
 
 def get_issuer_anchor(rgy, creder) -> str:
-    registry_said = creder.regi
+    registry_said = creder.regid
     status = rgy.reger.tevers[registry_said].vcState(creder.said)
 
     sn = 0 if status.et in [Ilks.iss, Ilks.bis] else 1
@@ -110,15 +109,13 @@ def get_issuer_anchor(rgy, creder) -> str:
     tserder = SerderKERI(raw=tele)
     vcid = tserder.ked["i"]
     regd = tserder.said
-    key = dgKey(vcid, regd)
-    sealet = rgy.reger.getAnc(key)
-    seqner = Seqner(qb64b=sealet)
-    return seqner.snh
+    number, _ = rgy.reger.ancs.get(keys=(vcid, regd))
+    return number.snh
 
 
 def get_issuer_oobi(hby, creder) -> Optional[str]:
-    issuer = creder.issuer
-    for (key,), obr in hby.db.roobi.getItemIter():
+    issuer = creder.israid
+    for (key,), obr in hby.db.roobi.getTopItemIter():
         if obr.cid == issuer:
             return key
 
@@ -296,7 +293,7 @@ class IpexExtendedGrantHandler:
             issuer_aid = issuer_info["i"]
             oobi_url = issuer_info["o"]
 
-            print("Resolving OOBI URL:", oobi_url)
+            logger.debug(f"Resolving OOBI URL: {oobi_url}")
 
             response = requests.get(oobi_url)
             if response.status_code != 200:

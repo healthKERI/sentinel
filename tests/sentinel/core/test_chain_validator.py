@@ -108,10 +108,10 @@ class TestChainValidator(unittest.TestCase):
         mock_creder = MagicMock()
         mock_creder.said = said
         mock_creder.schema = schema
-        mock_creder.issuer = issuer
+        mock_creder.israid = issuer
         mock_creder.attrib = attrib or {}
         mock_creder.edge = edge or {}
-        mock_creder.regi = regi
+        mock_creder.regid = regi
         return mock_creder
 
     def test_validate_credential_not_found(self):

@@ -7,6 +7,8 @@ import asyncio
 import tempfile
 from pathlib import Path
 from unittest.mock import Mock
+
+from keri.kering import Vrsn_1_0
 from sentinel.framework.watching import FileWatchingService
 from sentinel.framework.handlers import EventHandler
 from sentinel.framework.events import KELEvent, TELEvent, CredentialEvent
@@ -71,6 +73,7 @@ def mock_hby():
     hby = Mock()
     hby.kvy = Mock()
     hby.db = Mock()
+    hby.version = Vrsn_1_0  # keripy Verifier reads hby.version for its Parser
     return hby
 
 
@@ -358,6 +361,7 @@ class TestFileWatchingService:
         mock_hby_test = Mock()
         mock_hby_test.kvy = Mock()
         mock_hby_test.db = Mock()
+        mock_hby_test.version = Vrsn_1_0
 
         mock_rgy_test = Mock()
         mock_rgy_test.reger = Mock()

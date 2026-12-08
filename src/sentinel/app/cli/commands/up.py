@@ -141,6 +141,7 @@ def up(args):
             ncount=1,
             nsith="1",
             toad=0,
+            version=kering.Vrsn_1_0,
         )
 
     # Create the environment and identifier for the sentinel
@@ -154,6 +155,7 @@ def up(args):
             ncount=1,
             nsith="1",
             toad=0,
+            version=kering.Vrsn_1_0,
         )
 
     sentinel_kel = sentinel_hab.replyToOobi(
